@@ -8,7 +8,7 @@
 <style>
   :root{
     --bg:#0B0B0C; --fg:#fff; --dim:#8A8D93; --blue:#1A46F0;
-    --line:#2A2C30; --panel:#16171A;
+    --line:#2A2C30; --panel:#16171A; --red:#EF4444;
   }
   *{box-sizing:border-box}
   body{
@@ -20,75 +20,158 @@
   h1{font-size:44px; line-height:1.18; letter-spacing:-1.4px; font-weight:800; margin:0 0 14px}
   .desc{color:var(--dim); font-size:17px; line-height:1.65; margin:0 0 36px}
 
-  .grid{
-    display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:20px;
+  .status-banner{
+    display:none; margin-bottom:20px; padding:14px 16px;
+    background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.4);
+    border-radius:6px; color:#FCA5A5; font-size:14px; line-height:1.6;
   }
+  .status-banner.show{display:block}
+
+  .grid{
+    display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:22px;
+  }
+  .field{position:relative}
   .field label{
-    display:block; font-size:13px; font-weight:700; letter-spacing:0.5px;
+    display:flex; align-items:center; gap:5px;
+    font-size:13px; font-weight:700; letter-spacing:0.3px;
     color:#A0A3AA; margin-bottom:8px;
   }
-  .field label .req{color:var(--blue); margin-left:3px}
+  .field label .req{color:var(--blue)}
+
+  /* 툴팁 스타일 */
+  .tooltip-wrap{
+    position:relative; display:inline-flex; align-items:center; cursor:help;
+  }
+  .tooltip-icon{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:16px; height:16px; border-radius:50%;
+    background:#2A2C30; color:#D0D2D6; font-size:11px; font-weight:800;
+  }
+  .tooltip-box{
+    visibility:hidden; opacity:0; position:absolute; bottom:135%; left:50%;
+    transform:translateX(-50%); width:max-content; max-width:290px;
+    padding:9px 12px; background:#22242A; color:#F3F4F6;
+    border:1px solid #3A3D45; border-radius:6px;
+    font-size:12px; font-weight:500; line-height:1.5; white-space:normal;
+    box-shadow:0 8px 20px rgba(0,0,0,0.5); z-index:20;
+    transition:opacity .15s, visibility .15s; pointer-events:none;
+  }
+  .tooltip-wrap:hover .tooltip-box,
+  .tooltip-wrap:focus .tooltip-box{
+    visibility:visible; opacity:1;
+  }
+
   select, input[type="number"], textarea{
     width:100%; padding:14px 16px;
     background:var(--panel); color:var(--fg); border:1px solid var(--line);
     border-radius:6px; font:inherit; font-size:16px; line-height:1.5;
+    transition:border-color .15s, opacity .15s;
   }
-  /* 숫자 입력칸 위아래 화살표(스피너) 숨김 */
   input[type="number"]::-webkit-outer-spin-button,
   input[type="number"]::-webkit-inner-spin-button{
     -webkit-appearance:none; margin:0;
   }
-  input[type="number"]{
-    -moz-appearance:textfield;
-  }
+  input[type="number"]{-moz-appearance:textfield}
 
   select:focus, input[type="number"]:focus, textarea:focus{
     outline:none; border-color:var(--blue);
   }
-  input[type="number"]:disabled{
-    opacity:0.4; cursor:not-allowed;
+  select.invalid, input[type="number"].invalid{
+    border-color:var(--red);
   }
+  input[type="number"]:disabled, textarea:disabled{
+    opacity:0.35; cursor:not-allowed;
+  }
+  .err-msg{
+    display:none; margin-top:6px; font-size:12.5px; color:#F87171; font-weight:500;
+  }
+  .err-msg.show{display:block}
+
   textarea{
     min-height:105px; resize:vertical; line-height:1.6;
   }
 
+  .section-label{
+    display:block; font-size:13px; font-weight:700; letter-spacing:0.3px;
+    color:#A0A3AA; margin-bottom:10px;
+  }
+
+  /* 칩 균형 그리드 */
   .chips{
-    display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px;
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr));
+    gap:10px; margin-bottom:22px;
   }
   .chip{
-    display:inline-flex; align-items:center; gap:6px;
-    padding:8px 12px; background:var(--panel); border:1px solid var(--line);
+    display:flex; align-items:center; gap:8px;
+    padding:10px 13px; background:var(--panel); border:1px solid var(--line);
     border-radius:6px; font-size:14px; color:#D0D2D6; cursor:pointer; user-select:none;
+    transition:border-color .15s, opacity .15s;
   }
-  .chip input{accent-color:var(--blue); width:15px; height:15px; cursor:pointer}
+  .chip input{accent-color:var(--blue); width:15px; height:15px; cursor:pointer; margin:0}
   .chip:hover{border-color:#4A4D55}
+  .chip.disabled{opacity:0.35; pointer-events:none}
 
-  .section-label{
-    display:block; font-size:13px; font-weight:700; letter-spacing:0.5px;
-    color:#A0A3AA; margin-bottom:8px;
+  .btn-row{
+    display:flex; gap:10px; margin-top:18px;
   }
-
   button#go{
-    margin-top:18px; width:100%; padding:16px 28px; border:0; border-radius:6px;
+    flex:1; padding:16px 28px; border:0; border-radius:6px;
     background:var(--blue); color:#fff; font:inherit; font-size:17px; font-weight:700;
     cursor:pointer; transition:opacity .15s;
   }
   button#go:hover{opacity:0.92}
   button#go:disabled{opacity:.45; cursor:default}
 
-  #out{margin-top:40px}
-  .card{border-top:3px solid var(--line); padding-top:22px}
-  .card .tag{font-size:13px; font-weight:700; letter-spacing:2px; color:var(--dim); margin-bottom:12px}
-  .card .body{font-size:17px; line-height:1.75; white-space:pre-wrap}
-  .ask{border-top-color:var(--blue)}
-  .ask .tag{color:var(--blue)}
-  .err{border-top-color:#8A8D93}
+  button#reset{
+    padding:16px 20px; border:1px solid var(--line); border-radius:6px;
+    background:var(--panel); color:#A0A3AA; font:inherit; font-size:15px; font-weight:600;
+    cursor:pointer; transition:border-color .15s, color .15s;
+  }
+  button#reset:hover{border-color:#5E6066; color:#fff}
+
+  #out{margin-top:40px; transition:opacity .2s}
+  #out.stale{opacity:0.45}
+  .stale-badge{
+    display:none; margin-bottom:14px; padding:10px 14px;
+    background:#1E2028; border:1px solid #353844; border-radius:6px;
+    color:#93C5FD; font-size:13.5px; font-weight:600;
+  }
+  #out.stale .stale-badge{display:block}
+
+  .card-wrap{border-top:3px solid var(--line); padding-top:22px}
+  .card-wrap.ask{border-top-color:var(--blue)}
+  .card-wrap.err{border-top-color:#8A8D93}
+  .card-tag{
+    font-size:13px; font-weight:700; letter-spacing:1.5px; color:var(--dim); margin-bottom:16px;
+  }
+  .card-wrap.ask .card-tag{color:var(--blue)}
+
+  /* 구조화된 장학금 카드 */
+  .sch-list{display:flex; flex-direction:column; gap:14px}
+  .sch-card{
+    background:var(--panel); border:1px solid var(--line);
+    border-left:4px solid var(--blue); border-radius:6px; padding:18px 20px;
+  }
+  .sch-title{
+    font-size:18px; font-weight:800; color:#fff; margin:0 0 12px;
+  }
+  .sch-detail{
+    font-size:15px; line-height:1.75; color:#D0D2D6; white-space:pre-wrap; margin:0;
+  }
+  .sch-notice{
+    margin-top:16px; padding:14px 16px; background:#121316;
+    border:1px solid var(--line); border-radius:6px;
+    font-size:13.5px; line-height:1.7; color:var(--dim); white-space:pre-wrap;
+  }
+  .plain-body{font-size:17px; line-height:1.75; white-space:pre-wrap}
+
   .foot{margin-top:72px; padding-top:20px; border-top:1px solid var(--line);
         color:#5E6066; font-size:13px; line-height:1.8}
   @media (max-width:560px){
     h1{font-size:32px}
     .wrap{padding:48px 18px 72px}
     .grid{grid-template-columns:1fr}
+    .tooltip-box{left:0; transform:none}
   }
 </style>
 </head>
@@ -96,6 +179,10 @@
 <div class="wrap">
   <h1 id="title">한양대 ERICA 교내 장학금 맞춤 판독기</h1>
   <p class="desc" id="desc">아래 4가지 필수 조건을 선택·입력하시면, 12종의 ERICA 교내 장학금 중 지원 가능한 장학금과 신청 기간·서류를 바로 찾아드립니다.</p>
+
+  <div id="statusBanner" class="status-banner">
+    휴학 중이거나 졸업유보(학업연장) 상태인 경우 정규학기 재학생 기준 교내 장학금 수혜 대상에서 제외됩니다.
+  </div>
 
   <div class="grid">
     <div class="field">
@@ -113,6 +200,7 @@
         <option value="휴학 중">휴학 중</option>
         <option value="졸업유보(학업연장)">졸업유보 / 학업연장</option>
       </select>
+      <div id="err-status" class="err-msg">학년·학적 상태를 선택해 주세요.</div>
     </div>
 
     <div class="field">
@@ -132,21 +220,30 @@
         <option value="소득분위 9분위">9분위</option>
         <option value="소득분위 10분위">10분위</option>
       </select>
+      <div id="err-income" class="err-msg">소득분위를 선택해 주세요.</div>
     </div>
 
     <div class="field">
       <label for="credits">③ 직전학기 취득학점<span class="req">*</span></label>
       <input type="number" id="credits" min="0" max="30" step="1" placeholder="예: 18">
+      <div id="err-credits" class="err-msg">0 ~ 30 사이의 취득학점을 입력해 주세요.</div>
     </div>
 
     <div class="field">
-      <label for="gpa">④ 직전학기 장학용 평점평균<span class="req">*</span></label>
+      <label for="gpa">
+        ④ 직전학기 장학용 평점평균<span class="req">*</span>
+        <span class="tooltip-wrap" tabindex="0" aria-label="장학평점 확인 경로">
+          <span class="tooltip-icon">?</span>
+          <span class="tooltip-box">한양대학교 포털 → MY홈 → 학기별 성적조회 → 장학평점</span>
+        </span>
+      </label>
       <input type="number" id="gpa" min="0" max="4.5" step="0.01" placeholder="예: 3.75 (4.5 만점)">
+      <div id="err-gpa" class="err-msg">0.00 ~ 4.50 사이의 평점을 입력해 주세요.</div>
     </div>
   </div>
 
   <span class="section-label">⑤ 추가 해당 사항 (해당 시 선택)</span>
-  <div class="chips">
+  <div class="chips" id="chipsWrap">
     <label class="chip"><input type="checkbox" class="opt-chk" value="동 학기 국가장학금 1, 2유형 신청함">국가장학금 신청함</label>
     <label class="chip"><input type="checkbox" class="opt-chk" value="공모전·경진대회 참가 또는 자격증 응시 준비 중">공모전·자격증 준비</label>
     <label class="chip"><input type="checkbox" class="opt-chk" value="교환유학 선발 또는 취·창업 프로그램 참여 중">교환유학·취창업 활동</label>
@@ -157,7 +254,10 @@
   <label class="section-label" for="extra">⑥ 기타 특이사항 또는 추가 공고문 붙여넣기 (선택)</label>
   <textarea id="extra" placeholder="새터민, 고시 1차 합격, 학군단 후보생 등 기타 자격이 있거나, 내장된 12종 외에 별도로 확인하고 싶은 신규 장학금 공고문이 있다면 여기에 붙여넣어 주세요."></textarea>
 
-  <button id="go">내 장학금 조회하기</button>
+  <div class="btn-row">
+    <button id="go">내 장학금 조회하기</button>
+    <button id="reset" type="button">초기화</button>
+  </div>
 
   <div id="out"></div>
 
@@ -169,60 +269,142 @@
 
 <script>
 const $ = (id) => document.getElementById(id);
+let hasResult = false;
 
 fetch("/api/meta").then(r => r.json()).then(m => {
   if (m.제목) { $("title").textContent = m.제목; document.title = m.제목; }
   if (m.버튼) { $("go").textContent = m.버튼; }
 }).catch(() => {});
 
-// 신입생(1학년 1학기) 선택 시 직전학기 학점·평점 칸 자동 비활성화
+function clearErrors() {
+  ["status", "income", "credits", "gpa"].forEach(id => {
+    $(id).classList.remove("invalid");
+    $("err-" + id).classList.remove("show");
+  });
+}
+
+function setError(id, msg) {
+  $(id).classList.add("invalid");
+  const errEl = $("err-" + id);
+  if (msg) errEl.textContent = msg;
+  errEl.classList.add("show");
+  $(id).focus();
+}
+
+function markStale() {
+  if (hasResult) {
+    $("out").classList.add("stale");
+  }
+}
+
 function 학적상태변경() {
-  const isFreshman = $("status").value.includes("1학년 1학기");
-  $("credits").disabled = isFreshman;
-  $("gpa").disabled = isFreshman;
-  if (isFreshman) {
+  const val = $("status").value;
+  const isFreshman = val.includes("1학년 1학기");
+  const isInactive = val.includes("휴학") || val.includes("졸업유보");
+
+  $("statusBanner").classList.toggle("show", isInactive);
+
+  $("credits").disabled = isFreshman || isInactive;
+  $("gpa").disabled = isFreshman || isInactive;
+  if (isFreshman || isInactive) {
     $("credits").value = "";
     $("gpa").value = "";
   }
-}
-$("status").addEventListener("change", 학적상태변경);
-학적상태변경();
 
-function 보여주기(상태, 내용) {
-  const cls = 상태 === "물음" ? "card ask" : (상태 === "오류" ? "card err" : "card");
+  document.querySelectorAll(".chip").forEach(chip => {
+    chip.classList.toggle("disabled", isInactive);
+    if (isInactive) chip.querySelector("input").checked = false;
+  });
+}
+
+$("status").addEventListener("change", () => { clearErrors(); 학적상태변경(); markStale(); });
+$("income").addEventListener("change", () => { clearErrors(); markStale(); });
+$("credits").addEventListener("input", () => { clearErrors(); markStale(); });
+$("gpa").addEventListener("input", () => { clearErrors(); markStale(); });
+$("extra").addEventListener("input", markStale);
+document.querySelectorAll(".opt-chk").forEach(el => el.addEventListener("change", markStale));
+
+function 렌더링(상태, 내용) {
+  $("out").classList.remove("stale");
+  const cls = 상태 === "물음" ? "card-wrap ask" : (상태 === "오류" ? "card-wrap err" : "card-wrap");
   const tag = 상태 === "물음" ? "먼저 확인할 것" : (상태 === "오류" ? "실패" : "조회 결과");
-  $("out").innerHTML =
-    '<div class="' + cls + '"><div class="tag">' + tag + '</div>' +
-    '<div class="body"></div></div>';
-  $("out").querySelector(".body").textContent = 내용;
+
+  let html = '<div class="stale-badge">조건이 변경되었습니다. 다시 조회하기를 눌러주세요.</div>';
+  html += '<div class="' + cls + '"><div class="card-tag">' + tag + '</div>';
+
+  // 번호 목록(1. ...)이 포함된 정상 조회 결과인 경우 카드 형태로 분리
+  if (상태 === "답" && /^1\.\s/m.test(내용)) {
+    const lines = 내용.split("\n");
+    const noticeLines = [];
+    const items = [];
+    let current = null;
+
+    for (const line of lines) {
+      if (line.trim().startsWith("※")) {
+        noticeLines.push(line);
+      } else if (/^\d+\.\s/.test(line.trim())) {
+        if (current) items.push(current);
+        current = { title: line.trim(), details: [] };
+      } else if (current && line.trim()) {
+        current.details.push(line.trim().replace(/^-\s*/, "• "));
+      }
+    }
+    if (current) items.push(current);
+
+    if (items.length > 0) {
+      html += '<div class="sch-list">';
+      for (const item of items) {
+        html += '<div class="sch-card"><div class="sch-title">' + escapeHtml(item.title) + '</div>';
+        html += '<div class="sch-detail">' + escapeHtml(item.details.join("\n")) + '</div></div>';
+      }
+      html += '</div>';
+      if (noticeLines.length > 0) {
+        html += '<div class="sch-notice">' + escapeHtml(noticeLines.join("\n")) + '</div>';
+      }
+      html += '</div>';
+      $("out").innerHTML = html;
+      return;
+    }
+  }
+
+  html += '<div class="plain-body">' + escapeHtml(내용) + '</div></div>';
+  $("out").innerHTML = html;
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
 async function 물어보기() {
+  clearErrors();
   const status = $("status").value;
   const income = $("income").value;
 
-  if (!status) { alert("① 학년·학기 및 학적 상태를 선택해 주세요."); $("status").focus(); return; }
-  if (!income) { alert("② 한국장학재단 소득분위를 선택해 주세요."); $("income").focus(); return; }
+  if (!status) { setError("status", "학년·학적 상태를 선택해 주세요."); return; }
+  if (!income) { setError("income", "소득분위를 선택해 주세요."); return; }
 
   const isFreshman = status.includes("1학년 1학기");
+  const isInactive = status.includes("휴학") || status.includes("졸업유보");
   const credits = $("credits").value.trim();
   const gpa = $("gpa").value.trim();
 
-  if (!isFreshman) {
-    if (!credits) { alert("③ 직전학기 취득학점을 입력해 주세요."); $("credits").focus(); return; }
-    if (parseFloat(credits) < 0 || parseFloat(credits) > 30) {
-      alert("직전학기 취득학점은 0 ~ 30학점 사이로 입력해 주세요."); $("credits").focus(); return;
+  if (!isFreshman && !isInactive) {
+    if (!credits) { setError("credits", "직전학기 취득학점을 입력해 주세요."); return; }
+    const cNum = parseFloat(credits);
+    if (isNaN(cNum) || cNum < 0 || cNum > 30) {
+      setError("credits", "0 ~ 30 사이의 취득학점을 입력해 주세요."); return;
     }
-    if (!gpa) { alert("④ 직전학기 장학용 평점평균을 입력해 주세요."); $("gpa").focus(); return; }
-    if (parseFloat(gpa) > 4.5 || parseFloat(gpa) < 0) {
-      alert("평점평균은 0.00 ~ 4.50 사이로 입력해 주세요."); $("gpa").focus(); return;
+    if (!gpa) { setError("gpa", "직전학기 장학용 평점평균을 입력해 주세요."); return; }
+    const gNum = parseFloat(gpa);
+    if (isNaN(gNum) || gNum < 0 || gNum > 4.5) {
+      setError("gpa", "0.00 ~ 4.50 사이의 평점을 입력해 주세요."); return;
     }
   }
 
   const checkedOpts = Array.from(document.querySelectorAll(".opt-chk:checked")).map(el => el.value);
   const extraText = $("extra").value.trim();
 
-  let 입력 = isFreshman
+  let 입력 = (isFreshman || isInactive)
     ? `${status}, ${income}`
     : `${status}, 직전학기 취득학점 ${credits}학점, 장학용 평점평균 ${gpa}, ${income}`;
 
@@ -234,7 +416,8 @@ async function 물어보기() {
   }
 
   $("go").disabled = true;
-  보여주기("답", "12종의 ERICA 교내 장학금 규정과 조건을 대조하는 중…");
+  hasResult = false;
+  렌더링("답", "12종의 ERICA 교내 장학금 규정과 조건을 대조하는 중…");
   try {
     const r = await fetch("/api/ask", {
       method: "POST",
@@ -242,15 +425,30 @@ async function 물어보기() {
       body: JSON.stringify({ 입력 }),
     });
     const d = await r.json();
-    보여주기(d.상태 || "답", d.내용 || "답을 받지 못했습니다.");
+    렌더링(d.상태 || "답", d.내용 || "답을 받지 못했습니다.");
+    hasResult = true;
   } catch {
-    보여주기("오류", "연결에 실패했습니다. 잠시 뒤 다시 시도해 주세요.");
+    렌더링("오류", "연결에 실패했습니다. 잠시 뒤 다시 시도해 주세요.");
   } finally {
     $("go").disabled = false;
   }
 }
 
 $("go").addEventListener("click", 물어보기);
+
+$("reset").addEventListener("click", () => {
+  clearErrors();
+  $("status").selectedIndex = 0;
+  $("income").selectedIndex = 0;
+  $("credits").value = "";
+  $("gpa").value = "";
+  $("extra").value = "";
+  document.querySelectorAll(".opt-chk").forEach(el => el.checked = false);
+  학적상태변경();
+  $("out").innerHTML = "";
+  $("out").classList.remove("stale");
+  hasResult = false;
+});
 </script>
 </body>
 </html>
