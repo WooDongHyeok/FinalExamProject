@@ -33,6 +33,15 @@
     background:var(--panel); color:var(--fg); border:1px solid var(--line);
     border-radius:6px; font:inherit; font-size:16px; line-height:1.5;
   }
+  /* 숫자 입력칸 위아래 화살표(스피너) 숨김 */
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button{
+    -webkit-appearance:none; margin:0;
+  }
+  input[type="number"]{
+    -moz-appearance:textfield;
+  }
+
   select:focus, input[type="number"]:focus, textarea:focus{
     outline:none; border-color:var(--blue);
   }
@@ -92,10 +101,11 @@
     <div class="field">
       <label for="status">① 학년·학기 및 학적 상태<span class="req">*</span></label>
       <select id="status">
+        <option value="" selected disabled>학년·학적 상태를 선택하세요</option>
         <option value="1학년 1학기 신입 재학">1학년 1학기 (신입학 재학)</option>
         <option value="1학년 2학기 재학">1학년 2학기 재학</option>
         <option value="2학년 1학기 재학">2학년 1학기 재학</option>
-        <option value="2학년 2학기 재학" selected>2학년 2학기 재학</option>
+        <option value="2학년 2학기 재학">2학년 2학기 재학</option>
         <option value="3학년 1학기 재학">3학년 1학기 재학</option>
         <option value="3학년 2학기 재학">3학년 2학기 재학</option>
         <option value="4학년 1학기 재학">4학년 1학기 재학</option>
@@ -108,6 +118,7 @@
     <div class="field">
       <label for="income">② 한국장학재단 소득분위<span class="req">*</span></label>
       <select id="income">
+        <option value="" selected disabled>소득분위를 선택하세요</option>
         <option value="기초생활수급자">기초생활수급자</option>
         <option value="차상위계층">차상위계층</option>
         <option value="소득분위 1분위">1분위</option>
@@ -119,7 +130,7 @@
         <option value="소득분위 7분위">7분위</option>
         <option value="소득분위 8분위">8분위</option>
         <option value="소득분위 9분위">9분위</option>
-        <option value="소득분위 10분위" selected>10분위 (일반)</option>
+        <option value="소득분위 10분위">10분위</option>
       </select>
     </div>
 
@@ -189,13 +200,20 @@ function 보여주기(상태, 내용) {
 async function 물어보기() {
   const status = $("status").value;
   const income = $("income").value;
+
+  if (!status) { alert("① 학년·학기 및 학적 상태를 선택해 주세요."); $("status").focus(); return; }
+  if (!income) { alert("② 한국장학재단 소득분위를 선택해 주세요."); $("income").focus(); return; }
+
   const isFreshman = status.includes("1학년 1학기");
   const credits = $("credits").value.trim();
   const gpa = $("gpa").value.trim();
 
   if (!isFreshman) {
-    if (!credits) { alert("직전학기 취득학점을 입력해 주세요."); $("credits").focus(); return; }
-    if (!gpa) { alert("직전학기 장학용 평점평균을 입력해 주세요."); $("gpa").focus(); return; }
+    if (!credits) { alert("③ 직전학기 취득학점을 입력해 주세요."); $("credits").focus(); return; }
+    if (parseFloat(credits) < 0 || parseFloat(credits) > 30) {
+      alert("직전학기 취득학점은 0 ~ 30학점 사이로 입력해 주세요."); $("credits").focus(); return;
+    }
+    if (!gpa) { alert("④ 직전학기 장학용 평점평균을 입력해 주세요."); $("gpa").focus(); return; }
     if (parseFloat(gpa) > 4.5 || parseFloat(gpa) < 0) {
       alert("평점평균은 0.00 ~ 4.50 사이로 입력해 주세요."); $("gpa").focus(); return;
     }
