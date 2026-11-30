@@ -16,31 +16,35 @@
     font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
     -webkit-font-smoothing:antialiased;
   }
-  .wrap{max-width:1140px; margin:0 auto; padding:56px 24px 80px}
-  header{margin-bottom:36px}
-  h1{font-size:40px; line-height:1.18; letter-spacing:-1.2px; font-weight:800; margin:0 0 12px}
-  .desc{color:var(--dim); font-size:16px; line-height:1.6; margin:0}
+  .wrap{max-width:1160px; margin:0 auto; padding:48px 24px 72px}
+  header{margin-bottom:32px}
+  h1{font-size:38px; line-height:1.18; letter-spacing:-1.2px; font-weight:800; margin:0 0 10px}
+  .desc{color:var(--dim); font-size:15.5px; line-height:1.6; margin:0}
 
   .split-layout{
     display:grid;
     grid-template-columns:1.05fr 0.95fr;
-    gap:32px;
-    align-items:start;
+    gap:28px;
+    align-items:stretch;
   }
+
   .left-pane{
     background:#101114;
     border:1px solid var(--line);
     border-radius:10px;
     padding:26px;
+    display:flex;
+    flex-direction:column;
   }
+
   .right-pane{
-    position:sticky;
-    top:24px;
     background:#101114;
     border:1px solid var(--line);
     border-radius:10px;
     padding:26px;
-    min-height:420px;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
   }
 
   .status-banner{
@@ -133,7 +137,7 @@
   .chip.disabled{opacity:0.35; pointer-events:none}
 
   .btn-row{
-    display:flex; gap:10px; margin-top:16px;
+    display:flex; gap:10px; margin-top:auto; padding-top:16px;
   }
   button#go{
     flex:1; padding:15px 24px; border:0; border-radius:6px;
@@ -150,59 +154,105 @@
   }
   button#reset:hover{border-color:#5E6066; color:#fff}
 
-  #out{transition:opacity .2s}
+  #out{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    transition:opacity .2s;
+  }
   #out.stale{opacity:0.45}
+
   .stale-badge{
-    display:none; margin-bottom:14px; padding:10px 14px;
+    display:none; margin-bottom:12px; padding:9px 12px;
     background:#1E2028; border:1px solid #353844; border-radius:6px;
-    color:#93C5FD; font-size:13px; font-weight:600;
+    color:#93C5FD; font-size:12.5px; font-weight:600; flex-shrink:0;
   }
   #out.stale .stale-badge{display:block}
 
   .empty-state{
+    flex:1;
     display:flex; flex-direction:column; justify-content:center; align-items:center;
-    text-align:center; min-height:360px; color:#5E6066; padding:20px;
+    text-align:center; color:#5E6066; padding:20px;
   }
   .empty-state .icon{
-    font-size:32px; margin-bottom:12px; opacity:0.6;
+    font-size:34px; margin-bottom:12px; opacity:0.6;
   }
   .empty-state p{
     margin:0; font-size:14.5px; line-height:1.65;
   }
 
+  .result-header{
+    display:flex; justify-content:space-between; align-items:center;
+    padding-bottom:12px; border-bottom:1px solid var(--line); margin-bottom:14px;
+    flex-shrink:0;
+  }
   .card-tag{
-    font-size:13px; font-weight:700; letter-spacing:1.2px; color:var(--dim);
-    padding-bottom:12px; border-bottom:1px solid var(--line); margin-bottom:16px;
+    font-size:13.5px; font-weight:700; letter-spacing:0.5px; color:var(--dim);
+    display:flex; align-items:center; gap:8px;
   }
   .card-tag.ask{color:var(--blue)}
+  .count-pill{
+    background:rgba(26,70,240,0.18); color:#60A5FA;
+    padding:2px 8px; border-radius:999px; font-size:12px; font-weight:700;
+  }
+  .copy-btn{
+    background:var(--panel); border:1px solid var(--line); color:#A0A3AA;
+    padding:5px 10px; border-radius:5px; font-size:12px; font-weight:600;
+    cursor:pointer; transition:all .15s;
+  }
+  .copy-btn:hover{border-color:#5E6066; color:#fff}
+
+  .scroll-area{
+    flex:1;
+    overflow-y:auto;
+    padding-right:6px;
+  }
+  .scroll-area::-webkit-scrollbar{width:6px}
+  .scroll-area::-webkit-scrollbar-track{background:transparent}
+  .scroll-area::-webkit-scrollbar-thumb{background:#2A2C30; border-radius:3px}
+  .scroll-area::-webkit-scrollbar-thumb:hover{background:#3F4248}
 
   .sch-list{display:flex; flex-direction:column; gap:12px}
   .sch-card{
     background:var(--panel); border:1px solid var(--line);
-    border-left:4px solid var(--blue); border-radius:6px; padding:16px 18px;
+    border-left:4px solid var(--blue); border-radius:6px; padding:15px 17px;
+  }
+  .sch-card-head{
+    display:flex; justify-content:space-between; align-items:flex-start;
+    gap:10px; margin-bottom:10px; flex-wrap:wrap;
   }
   .sch-title{
-    font-size:17px; font-weight:800; color:#fff; margin:0 0 10px;
+    font-size:16.5px; font-weight:800; color:#fff; margin:0;
+  }
+  .amount-badge{
+    background:rgba(26,70,240,0.16); border:1px solid rgba(26,70,240,0.4);
+    color:#93C5FD; font-size:12px; font-weight:700;
+    padding:3px 9px; border-radius:4px;
   }
   .sch-detail{
-    font-size:14.5px; line-height:1.7; color:#D0D2D6; white-space:pre-wrap; margin:0;
+    font-size:14px; line-height:1.72; color:#D0D2D6; margin:0;
+    display:flex; flex-direction:column; gap:4px;
+  }
+  .sch-detail-row strong{
+    color:#F3F4F6; font-weight:700;
   }
   .sch-notice{
-    margin-top:14px; padding:13px 15px; background:#141519;
+    margin-top:14px; padding:12px 14px; background:#141519;
     border:1px solid var(--line); border-radius:6px;
-    font-size:13px; line-height:1.65; color:var(--dim); white-space:pre-wrap;
+    font-size:12.5px; line-height:1.6; color:var(--dim); white-space:pre-wrap;
   }
-  .plain-body{font-size:16px; line-height:1.75; white-space:pre-wrap; color:#E5E7EB}
+  .plain-body{font-size:15.5px; line-height:1.75; white-space:pre-wrap; color:#E5E7EB}
 
   .foot{
-    margin-top:48px; padding-top:20px; border-top:1px solid var(--line);
+    margin-top:40px; padding-top:20px; border-top:1px solid var(--line);
     color:#5E6066; font-size:13px; line-height:1.8;
   }
 
   @media (max-width:900px){
     .split-layout{grid-template-columns:1fr; gap:24px}
-    .right-pane{position:static; min-height:auto}
-    .empty-state{min-height:180px}
+    .right-pane{max-height:none !important; min-height:240px}
+    .scroll-area{overflow-y:visible; padding-right:0}
   }
   @media (max-width:560px){
     h1{font-size:30px}
@@ -220,7 +270,7 @@
   </header>
 
   <div class="split-layout">
-    <div class="left-pane">
+    <div class="left-pane" id="leftPane">
       <div id="statusBanner" class="status-banner">
         휴학 중이거나 졸업유보(학업연장) 상태인 경우 정규학기 재학생 기준 교내 장학금 수혜 대상에서 제외됩니다. (별도 외부 공고문이 있다면 ⑥번 칸에 붙여넣어 조회할 수 있습니다.)
       </div>
@@ -301,7 +351,7 @@
       </div>
     </div>
 
-    <div class="right-pane">
+    <div class="right-pane" id="rightPane">
       <div id="out">
         <div class="empty-state">
           <div class="icon">📋</div>
@@ -321,8 +371,23 @@
 const $ = (id) => document.getElementById(id);
 let hasResult = false;
 let activeController = null;
+let lastPlainResult = "";
 
 const EMPTY_HTML = '<div class="empty-state"><div class="icon">📋</div><p>왼쪽에서 조건을 입력하고<br><strong>[내 장학금 조회하기]</strong>를 누르면<br>맞춤 장학금 결과가 이곳에 표시됩니다.</p></div>';
+
+// 좌우 패널 높이를 실시간으로 1px 오차 없이 동기화
+function syncPaneHeight() {
+  if (window.innerWidth > 900) {
+    $("rightPane").style.maxHeight = $("leftPane").offsetHeight + "px";
+  } else {
+    $("rightPane").style.maxHeight = "none";
+  }
+}
+if (typeof ResizeObserver !== "undefined") {
+  new ResizeObserver(syncPaneHeight).observe($("leftPane"));
+}
+window.addEventListener("resize", syncPaneHeight);
+syncPaneHeight();
 
 fetch("/api/meta").then(r => r.json()).then(m => {
   if (m.제목) { $("title").textContent = m.제목; document.title = m.제목; }
@@ -419,18 +484,58 @@ function escapeHtml(str) {
   return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
+function formatDetailRow(text) {
+  const colonIdx = text.indexOf(":");
+  if (colonIdx !== -1 && colonIdx < 16) {
+    const label = escapeHtml(text.slice(0, colonIdx + 1));
+    const val = escapeHtml(text.slice(colonIdx + 1));
+    return '<div class="sch-detail-row">• <strong>' + label + '</strong>' + val + '</div>';
+  }
+  return '<div class="sch-detail-row">• ' + escapeHtml(text) + '</div>';
+}
+
+function copyResultText(btn) {
+  if (!lastPlainResult) return;
+  const onCopied = () => {
+    const orig = btn.textContent;
+    btn.textContent = "복사 완료!";
+    setTimeout(() => { btn.textContent = orig; }, 1500);
+  };
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(lastPlainResult).then(onCopied).catch(() => fallbackCopy(onCopied));
+  } else {
+    fallbackCopy(onCopied);
+  }
+}
+
+function fallbackCopy(callback) {
+  const ta = document.createElement("textarea");
+  ta.value = lastPlainResult;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand("copy");
+    if (callback) callback();
+  } catch (e) {}
+  document.body.removeChild(ta);
+}
+
 function renderResult(rawStatus, rawText) {
   const { 상태, 내용 } = unwrapResponse(rawStatus, rawText);
+  lastPlainResult = 내용;
 
   $("out").classList.remove("stale");
   const tagCls = 상태 === "물음" ? "card-tag ask" : "card-tag";
   const tag = 상태 === "물음" ? "먼저 확인할 것" : (상태 === "오류" ? "오류 안내" : "맞춤 조회 결과");
 
-  let html = '<div class="stale-badge">조건이 변경되었습니다. 다시 조회하기를 눌러주세요.</div>';
-  html += '<div class="' + tagCls + '">' + tag + '</div>';
-
   const cleanedLines = 내용.split("\n").map(l => l.replace(/\*\*/g, "").trim());
   const hasNumberedList = cleanedLines.some(l => /^1\.\s/.test(l));
+
+  let countHtml = "";
+  let bodyHtml = "";
 
   if (상태 === "답" && hasNumberedList) {
     const noticeLines = [];
@@ -442,30 +547,55 @@ function renderResult(rawStatus, rawText) {
         noticeLines.push(line);
       } else if (/^\d+\.\s/.test(line)) {
         if (current) items.push(current);
-        current = { title: line, details: [] };
+        current = { title: line, amount: "", detailRows: [] };
       } else if (current && line) {
-        current.details.push(line.replace(/^-\s*/, "• "));
+        const cleanLine = line.replace(/^-\s*/, "");
+        if (cleanLine.startsWith("장학금액:")) {
+          current.amount = cleanLine.replace("장학금액:", "").trim();
+        } else {
+          current.detailRows.push(formatDetailRow(cleanLine));
+        }
       }
     }
     if (current) items.push(current);
 
     if (items.length > 0) {
-      html += '<div class="sch-list">';
+      countHtml = '<span class="count-pill">총 ' + items.length + '건 가능</span>';
+      bodyHtml += '<div class="sch-list">';
       for (const item of items) {
-        html += '<div class="sch-card"><div class="sch-title">' + escapeHtml(item.title) + '</div>';
-        html += '<div class="sch-detail">' + escapeHtml(item.details.join("\n")) + '</div></div>';
+        bodyHtml += '<div class="sch-card"><div class="sch-card-head">';
+        bodyHtml += '<div class="sch-title">' + escapeHtml(item.title) + '</div>';
+        if (item.amount) {
+          bodyHtml += '<span class="amount-badge">' + escapeHtml(item.amount) + '</span>';
+        }
+        bodyHtml += '</div>';
+        bodyHtml += '<div class="sch-detail">' + item.detailRows.join("") + '</div></div>';
       }
-      html += '</div>';
+      bodyHtml += '</div>';
       if (noticeLines.length > 0) {
-        html += '<div class="sch-notice">' + escapeHtml(noticeLines.join("\n")) + '</div>';
+        bodyHtml += '<div class="sch-notice">' + escapeHtml(noticeLines.join("\n")) + '</div>';
       }
-      $("out").innerHTML = html;
-      return;
     }
   }
 
-  html += '<div class="plain-body">' + escapeHtml(내용) + '</div>';
+  if (!bodyHtml) {
+    bodyHtml = '<div class="plain-body">' + escapeHtml(내용) + '</div>';
+  }
+
+  const showCopy = 상태 === "답" && 내용.indexOf("대조하는 중") === -1;
+  let html = '<div class="stale-badge">조건이 변경되었습니다. 다시 조회하기를 눌러주세요.</div>';
+  html += '<div class="result-header"><div class="' + tagCls + '">' + tag + countHtml + '</div>';
+  if (showCopy) {
+    html += '<button type="button" class="copy-btn" id="copyBtn">결과 복사</button>';
+  }
+  html += '</div>';
+  html += '<div class="scroll-area">' + bodyHtml + '</div>';
+
   $("out").innerHTML = html;
+  syncPaneHeight();
+  if (showCopy) {
+    $("copyBtn").addEventListener("click", function() { copyResultText(this); });
+  }
 }
 
 async function askScholarship() {
@@ -474,8 +604,10 @@ async function askScholarship() {
   const income = $("income").value;
   const isFreshman = status.indexOf("1학년 1학기") !== -1;
   const isInactive = status.indexOf("휴학") !== -1 || status.indexOf("졸업유보") !== -1;
-  const credits = $("credits").value.trim();
-  const gpa = $("gpa").value.trim();
+  const creditsEl = $("credits");
+  const gpaEl = $("gpa");
+  const credits = creditsEl.value.trim();
+  const gpa = gpaEl.value.trim();
   const extraText = $("extra").value.trim();
 
   let firstInvalidId = null;
@@ -488,7 +620,10 @@ async function askScholarship() {
     if (!firstInvalidId) firstInvalidId = "income";
   }
   if (status && !isFreshman && !isInactive) {
-    if (!credits) {
+    if (creditsEl.validity && creditsEl.validity.badInput) {
+      setError("credits", "올바른 숫자 형식으로 입력해 주세요.");
+      if (!firstInvalidId) firstInvalidId = "credits";
+    } else if (!credits) {
       setError("credits", "직전학기 취득학점을 입력해 주세요.");
       if (!firstInvalidId) firstInvalidId = "credits";
     } else {
@@ -498,7 +633,11 @@ async function askScholarship() {
         if (!firstInvalidId) firstInvalidId = "credits";
       }
     }
-    if (!gpa) {
+
+    if (gpaEl.validity && gpaEl.validity.badInput) {
+      setError("gpa", "올바른 숫자 형식으로 입력해 주세요.");
+      if (!firstInvalidId) firstInvalidId = "gpa";
+    } else if (!gpa) {
       setError("gpa", "직전학기 장학용 평점평균을 입력해 주세요.");
       if (!firstInvalidId) firstInvalidId = "gpa";
     } else {
@@ -573,6 +712,7 @@ $("reset").addEventListener("click", () => {
     activeController.abort();
     activeController = null;
   }
+  $("go").disabled = false;
   clearErrors();
   $("status").selectedIndex = 0;
   $("income").selectedIndex = 0;
@@ -584,6 +724,8 @@ $("reset").addEventListener("click", () => {
   $("out").innerHTML = EMPTY_HTML;
   $("out").classList.remove("stale");
   hasResult = false;
+  lastPlainResult = "";
+  syncPaneHeight();
 });
 </script>
 </body>
