@@ -21,7 +21,6 @@
   h1{font-size:40px; line-height:1.18; letter-spacing:-1.2px; font-weight:800; margin:0 0 12px}
   .desc{color:var(--dim); font-size:16px; line-height:1.6; margin:0}
 
-  /* 좌우 2단 분할 레이아웃 */
   .split-layout{
     display:grid;
     grid-template-columns:1.05fr 0.95fr;
@@ -64,7 +63,6 @@
   }
   .field label .req{color:var(--blue)}
 
-  /* 툴팁 스타일 */
   .tooltip-wrap{
     position:relative; display:inline-flex; align-items:center; cursor:help;
   }
@@ -122,7 +120,6 @@
     color:#A0A3AA; margin-bottom:9px;
   }
 
-  /* 칩 균형 그리드 */
   .chips{
     display:grid; grid-template-columns:repeat(auto-fit, minmax(165px, 1fr));
     gap:8px; margin-bottom:20px;
@@ -151,186 +148,4 @@
   button#reset{
     padding:15px 18px; border:1px solid var(--line); border-radius:6px;
     background:var(--panel); color:#A0A3AA; font:inherit; font-size:14.5px; font-weight:600;
-    cursor:pointer; transition:border-color .15s, color .15s;
-  }
-  button#reset:hover{border-color:#5E6066; color:#fff}
-
-  /* 우측 결과 패널 스타일 */
-  #out{transition:opacity .2s}
-  #out.stale{opacity:0.45}
-  .stale-badge{
-    display:none; margin-bottom:14px; padding:10px 14px;
-    background:#1E2028; border:1px solid #353844; border-radius:6px;
-    color:#93C5FD; font-size:13px; font-weight:600;
-  }
-  #out.stale .stale-badge{display:block}
-
-  .empty-state{
-    display:flex; flex-direction:column; justify-content:center; align-items:center;
-    text-align:center; min-height:360px; color:#5E6066; padding:20px;
-  }
-  .empty-state .icon{
-    font-size:32px; margin-bottom:12px; opacity:0.6;
-  }
-  .empty-state p{
-    margin:0; font-size:14.5px; line-height:1.65;
-  }
-
-  .card-tag{
-    font-size:13px; font-weight:700; letter-spacing:1.2px; color:var(--dim);
-    padding-bottom:12px; border-bottom:1px solid var(--line); margin-bottom:16px;
-  }
-  .card-tag.ask{color:var(--blue)}
-
-  /* 구조화된 장학금 카드 */
-  .sch-list{display:flex; flex-direction:column; gap:12px}
-  .sch-card{
-    background:var(--panel); border:1px solid var(--line);
-    border-left:4px solid var(--blue); border-radius:6px; padding:16px 18px;
-  }
-  .sch-title{
-    font-size:17px; font-weight:800; color:#fff; margin:0 0 10px;
-  }
-  .sch-detail{
-    font-size:14.5px; line-height:1.7; color:#D0D2D6; white-space:pre-wrap; margin:0;
-  }
-  .sch-notice{
-    margin-top:14px; padding:13px 15px; background:#141519;
-    border:1px solid var(--line); border-radius:6px;
-    font-size:13px; line-height:1.65; color:var(--dim); white-space:pre-wrap;
-  }
-  .plain-body{font-size:16px; line-height:1.75; white-space:pre-wrap; color:#E5E7EB}
-
-  .foot{
-    margin-top:48px; padding-top:20px; border-top:1px solid var(--line);
-    color:#5E6066; font-size:13px; line-height:1.8;
-  }
-
-  @media (max-width:900px){
-    .split-layout{grid-template-columns:1fr; gap:24px}
-    .right-pane{position:static; min-height:auto}
-    .empty-state{min-height:180px}
-  }
-  @media (max-width:560px){
-    h1{font-size:30px}
-    .wrap{padding:40px 16px 64px}
-    .left-pane, .right-pane{padding:20px}
-    .grid{grid-template-columns:1fr}
-  }
-</style>
-</head>
-<body>
-<div class="wrap">
-  <header>
-    <h1 id="title">한양대 ERICA 교내 장학금 맞춤 판독기</h1>
-    <p class="desc" id="desc">왼쪽에서 4가지 필수 조건을 입력하시면, 오른쪽에서 12종의 ERICA 교내 장학금 중 지원 가능한 장학금과 신청 기간·서류를 바로 확인할 수 있습니다.</p>
-  </header>
-
-  <div class="split-layout">
-    <!-- 좌측: 조건 입력 영역 -->
-    <div class="left-pane">
-      <div id="statusBanner" class="status-banner">
-        휴학 중이거나 졸업유보(학업연장) 상태인 경우 정규학기 재학생 기준 교내 장학금 수혜 대상에서 제외됩니다.
-      </div>
-
-      <div class="grid">
-        <div class="field">
-          <label for="status">① 학년·학기 및 학적 상태<span class="req">*</span></label>
-          <select id="status">
-            <option value="" selected disabled>학년·학적 상태 선택</option>
-            <option value="1학년 1학기 신입 재학">1학년 1학기 (신입학 재학)</option>
-            <option value="1학년 2학기 재학">1학년 2학기 재학</option>
-            <option value="2학년 1학기 재학">2학년 1학기 재학</option>
-            <option value="2학년 2학기 재학">2학년 2학기 재학</option>
-            <option value="3학년 1학기 재학">3학년 1학기 재학</option>
-            <option value="3학년 2학기 재학">3학년 2학기 재학</option>
-            <option value="4학년 1학기 재학">4학년 1학기 재학</option>
-            <option value="4학년 2학기 재학">4학년 2학기 재학</option>
-            <option value="휴학 중">휴학 중</option>
-            <option value="졸업유보(학업연장)">졸업유보 / 학업연장</option>
-          </select>
-          <div id="err-status" class="err-msg">학년·학적 상태를 선택해 주세요.</div>
-        </div>
-
-        <div class="field">
-          <label for="income">② 한국장학재단 소득분위<span class="req">*</span></label>
-          <select id="income">
-            <option value="" selected disabled>소득분위 선택</option>
-            <option value="기초생활수급자">기초생활수급자</option>
-            <option value="차상위계층">차상위계층</option>
-            <option value="소득분위 1분위">1분위</option>
-            <option value="소득분위 2분위">2분위</option>
-            <option value="소득분위 3분위">3분위</option>
-            <option value="소득분위 4분위">4분위</option>
-            <option value="소득분위 5분위">5분위</option>
-            <option value="소득분위 6분위">6분위</option>
-            <option value="소득분위 7분위">7분위</option>
-            <option value="소득분위 8분위">8분위</option>
-            <option value="소득분위 9분위">9분위</option>
-            <option value="소득분위 10분위">10분위</option>
-          </select>
-          <div id="err-income" class="err-msg">소득분위를 선택해 주세요.</div>
-        </div>
-
-        <div class="field">
-          <label for="credits">③ 직전학기 취득학점<span class="req">*</span></label>
-          <input type="number" id="credits" min="0" max="30" step="1" placeholder="예: 18">
-          <div id="err-credits" class="err-msg">0 ~ 30 사이의 취득학점을 입력해 주세요.</div>
-        </div>
-
-        <div class="field">
-          <label for="gpa">
-            ④ 직전학기 장학용 평점평균<span class="req">*</span>
-            <span class="tooltip-wrap" tabindex="0" aria-label="장학평점 확인 경로">
-              <span class="tooltip-icon">?</span>
-              <span class="tooltip-box">한양대학교 포털 → MY홈 → 학기별 성적조회 → 장학평점</span>
-            </span>
-          </label>
-          <input type="number" id="gpa" min="0" max="4.5" step="0.01" placeholder="예: 3.75 (4.5 만점)">
-          <div id="err-gpa" class="err-msg">0.00 ~ 4.50 사이의 평점을 입력해 주세요.</div>
-        </div>
-      </div>
-
-      <span class="section-label">⑤ 추가 해당 사항 (해당 시 선택)</span>
-      <div class="chips" id="chipsWrap">
-        <label class="chip"><input type="checkbox" class="opt-chk" value="동 학기 국가장학금 1, 2유형 신청함">국가장학금 신청함</label>
-        <label class="chip"><input type="checkbox" class="opt-chk" value="공모전·경진대회 참가 또는 자격증 응시 준비 중">공모전·자격증 준비</label>
-        <label class="chip"><input type="checkbox" class="opt-chk" value="교환유학 선발 또는 취·창업 프로그램 참여 중">교환유학·취창업 활동</label>
-        <label class="chip"><input type="checkbox" class="opt-chk" value="국가유공자 본인 또는 직계자녀(보훈 대상)">국가유공자(보훈)</label>
-        <label class="chip" id="chip-sibling"><input type="checkbox" class="opt-chk" value="한양대 서울/ERICA에 형제·자매 재적 중(동시 입학 아님)">형제·자매 재학 중</label>
-      </div>
-
-      <label class="section-label" for="extra">⑥ 기타 특이사항 또는 추가 공고문 붙여넣기 (선택)</label>
-      <textarea id="extra" placeholder="새터민, 고시 1차 합격, 학군단 후보생 등 기타 자격이 있거나, 내장된 12종 외에 별도로 확인하고 싶은 신규 장학금 공고문이 있다면 여기에 붙여넣어 주세요."></textarea>
-
-      <div class="btn-row">
-        <button id="go" type="button">내 장학금 조회하기</button>
-        <button id="reset" type="button">초기화</button>
-      </div>
-    </div>
-
-    <!-- 우측: 조회 결과 영역 -->
-    <div class="right-pane">
-      <div id="out">
-        <div class="empty-state">
-          <div class="icon">📋</div>
-          <p>왼쪽에서 조건을 입력하고<br><strong>[내 장학금 조회하기]</strong>를 누르면<br>맞춤 장학금 결과가 이곳에 표시됩니다.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="foot">
-    입력한 내용은 저장하지 않습니다. 답변을 만드는 데에만 쓰이고 바로 사라집니다.<br>
-    사람 이름, 연락처, 학번 같은 것은 적지 마세요.
-  </div>
-</div>
-
-<script>
-const $ = (id) => document.getElementById(id);
-let hasResult = false;
-
-const EMPTY_HTML = '<div class="empty-state"><div class="icon">📋</div><p>왼쪽에서 조건을 입력하고<br><strong>[내 장학금 조회하기]</strong>를 누르면<br>맞춤 장학금 결과가 이곳에 표시됩니다.</p></div>';
-
-fetch("/api/meta").then(r => r.json()).then(m => {
-  if (m.제목) { $("title").textContent = m.제목
+    cursor:pointer; transition
