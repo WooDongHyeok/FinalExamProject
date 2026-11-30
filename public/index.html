@@ -27,14 +27,12 @@
     gap:32px;
     align-items:start;
   }
-
   .left-pane{
     background:#101114;
     border:1px solid var(--line);
     border-radius:10px;
     padding:26px;
   }
-
   .right-pane{
     position:sticky;
     top:24px;
@@ -148,4 +146,445 @@
   button#reset{
     padding:15px 18px; border:1px solid var(--line); border-radius:6px;
     background:var(--panel); color:#A0A3AA; font:inherit; font-size:14.5px; font-weight:600;
-    cursor:pointer; transition
+    cursor:pointer; transition:border-color .15s, color .15s;
+  }
+  button#reset:hover{border-color:#5E6066; color:#fff}
+
+  #out{transition:opacity .2s}
+  #out.stale{opacity:0.45}
+  .stale-badge{
+    display:none; margin-bottom:14px; padding:10px 14px;
+    background:#1E2028; border:1px solid #353844; border-radius:6px;
+    color:#93C5FD; font-size:13px; font-weight:600;
+  }
+  #out.stale .stale-badge{display:block}
+
+  .empty-state{
+    display:flex; flex-direction:column; justify-content:center; align-items:center;
+    text-align:center; min-height:360px; color:#5E6066; padding:20px;
+  }
+  .empty-state .icon{
+    font-size:32px; margin-bottom:12px; opacity:0.6;
+  }
+  .empty-state p{
+    margin:0; font-size:14.5px; line-height:1.65;
+  }
+
+  .card-tag{
+    font-size:13px; font-weight:700; letter-spacing:1.2px; color:var(--dim);
+    padding-bottom:12px; border-bottom:1px solid var(--line); margin-bottom:16px;
+  }
+  .card-tag.ask{color:var(--blue)}
+
+  .sch-list{display:flex; flex-direction:column; gap:12px}
+  .sch-card{
+    background:var(--panel); border:1px solid var(--line);
+    border-left:4px solid var(--blue); border-radius:6px; padding:16px 18px;
+  }
+  .sch-title{
+    font-size:17px; font-weight:800; color:#fff; margin:0 0 10px;
+  }
+  .sch-detail{
+    font-size:14.5px; line-height:1.7; color:#D0D2D6; white-space:pre-wrap; margin:0;
+  }
+  .sch-notice{
+    margin-top:14px; padding:13px 15px; background:#141519;
+    border:1px solid var(--line); border-radius:6px;
+    font-size:13px; line-height:1.65; color:var(--dim); white-space:pre-wrap;
+  }
+  .plain-body{font-size:16px; line-height:1.75; white-space:pre-wrap; color:#E5E7EB}
+
+  .foot{
+    margin-top:48px; padding-top:20px; border-top:1px solid var(--line);
+    color:#5E6066; font-size:13px; line-height:1.8;
+  }
+
+  @media (max-width:900px){
+    .split-layout{grid-template-columns:1fr; gap:24px}
+    .right-pane{position:static; min-height:auto}
+    .empty-state{min-height:180px}
+  }
+  @media (max-width:560px){
+    h1{font-size:30px}
+    .wrap{padding:40px 16px 64px}
+    .left-pane, .right-pane{padding:20px}
+    .grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="title">한양대 ERICA 교내 장학금 맞춤 판독기</h1>
+    <p class="desc" id="desc">왼쪽에서 4가지 필수 조건을 입력하시면, 오른쪽에서 12종의 ERICA 교내 장학금 중 지원 가능한 장학금과 신청 기간·서류를 바로 확인할 수 있습니다.</p>
+  </header>
+
+  <div class="split-layout">
+    <div class="left-pane">
+      <div id="statusBanner" class="status-banner">
+        휴학 중이거나 졸업유보(학업연장) 상태인 경우 정규학기 재학생 기준 교내 장학금 수혜 대상에서 제외됩니다. (별도 외부 공고문이 있다면 ⑥번 칸에 붙여넣어 조회할 수 있습니다.)
+      </div>
+
+      <div class="grid">
+        <div class="field">
+          <label for="status">① 학년·학기 및 학적 상태<span class="req">*</span></label>
+          <select id="status">
+            <option value="" selected disabled>학년·학적 상태 선택</option>
+            <option value="1학년 1학기 신입 재학">1학년 1학기 (신입학 재학)</option>
+            <option value="1학년 2학기 재학">1학년 2학기 재학</option>
+            <option value="2학년 1학기 재학">2학년 1학기 재학</option>
+            <option value="2학년 2학기 재학">2학년 2학기 재학</option>
+            <option value="3학년 1학기 재학">3학년 1학기 재학</option>
+            <option value="3학년 2학기 재학">3학년 2학기 재학</option>
+            <option value="4학년 1학기 재학">4학년 1학기 재학</option>
+            <option value="4학년 2학기 재학">4학년 2학기 재학</option>
+            <option value="휴학 중">휴학 중</option>
+            <option value="졸업유보(학업연장)">졸업유보 / 학업연장</option>
+          </select>
+          <div id="err-status" class="err-msg">학년·학적 상태를 선택해 주세요.</div>
+        </div>
+
+        <div class="field">
+          <label for="income">② 한국장학재단 소득분위<span class="req">*</span></label>
+          <select id="income">
+            <option value="" selected disabled>소득분위 선택</option>
+            <option value="기초생활수급자">기초생활수급자</option>
+            <option value="차상위계층">차상위계층</option>
+            <option value="소득분위 1분위">1분위</option>
+            <option value="소득분위 2분위">2분위</option>
+            <option value="소득분위 3분위">3분위</option>
+            <option value="소득분위 4분위">4분위</option>
+            <option value="소득분위 5분위">5분위</option>
+            <option value="소득분위 6분위">6분위</option>
+            <option value="소득분위 7분위">7분위</option>
+            <option value="소득분위 8분위">8분위</option>
+            <option value="소득분위 9분위">9분위</option>
+            <option value="소득분위 10분위">10분위</option>
+          </select>
+          <div id="err-income" class="err-msg">소득분위를 선택해 주세요.</div>
+        </div>
+
+        <div class="field">
+          <label for="credits">③ 직전학기 취득학점<span class="req">*</span></label>
+          <input type="number" id="credits" min="0" max="30" step="1" placeholder="예: 18">
+          <div id="err-credits" class="err-msg">0 ~ 30 사이의 취득학점을 입력해 주세요.</div>
+        </div>
+
+        <div class="field">
+          <label for="gpa">
+            ④ 직전학기 장학용 평점평균<span class="req">*</span>
+            <span class="tooltip-wrap" tabindex="0" aria-label="장학평점 확인 경로">
+              <span class="tooltip-icon">?</span>
+              <span class="tooltip-box">한양대학교 포털 → MY홈 → 학기별 성적조회 → 장학평점</span>
+            </span>
+          </label>
+          <input type="number" id="gpa" min="0" max="4.5" step="0.01" placeholder="예: 3.75 (4.5 만점)">
+          <div id="err-gpa" class="err-msg">0.00 ~ 4.50 사이의 평점을 입력해 주세요.</div>
+        </div>
+      </div>
+
+      <span class="section-label">⑤ 추가 해당 사항 (해당 시 선택)</span>
+      <div class="chips" id="chipsWrap">
+        <label class="chip"><input type="checkbox" class="opt-chk" value="동 학기 국가장학금 1, 2유형 신청함">국가장학금 신청함</label>
+        <label class="chip"><input type="checkbox" class="opt-chk" value="공모전·경진대회 참가 또는 자격증 응시 준비 중">공모전·자격증 준비</label>
+        <label class="chip"><input type="checkbox" class="opt-chk" value="교환유학 선발 또는 취·창업 프로그램 참여 중">교환유학·취창업 활동</label>
+        <label class="chip"><input type="checkbox" class="opt-chk" value="국가유공자 본인 또는 직계자녀(보훈 대상)">국가유공자(보훈)</label>
+        <label class="chip" id="chip-sibling"><input type="checkbox" class="opt-chk" value="한양대 서울/ERICA에 형제·자매 재적 중(동시 입학 아님)">형제·자매 재학 중</label>
+      </div>
+
+      <label class="section-label" for="extra">⑥ 기타 특이사항 또는 추가 공고문 붙여넣기 (선택)</label>
+      <textarea id="extra" placeholder="새터민, 고시 1차 합격, 학군단 후보생 등 기타 자격이 있거나, 내장된 12종 외에 별도로 확인하고 싶은 신규 장학금 공고문이 있다면 여기에 붙여넣어 주세요."></textarea>
+
+      <div class="btn-row">
+        <button id="go" type="button">내 장학금 조회하기</button>
+        <button id="reset" type="button">초기화</button>
+      </div>
+    </div>
+
+    <div class="right-pane">
+      <div id="out">
+        <div class="empty-state">
+          <div class="icon">📋</div>
+          <p>왼쪽에서 조건을 입력하고<br><strong>[내 장학금 조회하기]</strong>를 누르면<br>맞춤 장학금 결과가 이곳에 표시됩니다.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    입력한 내용은 저장하지 않습니다. 답변을 만드는 데에만 쓰이고 바로 사라집니다.<br>
+    사람 이름, 연락처, 학번 같은 것은 적지 마세요.
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let hasResult = false;
+let activeController = null;
+
+const EMPTY_HTML = '<div class="empty-state"><div class="icon">📋</div><p>왼쪽에서 조건을 입력하고<br><strong>[내 장학금 조회하기]</strong>를 누르면<br>맞춤 장학금 결과가 이곳에 표시됩니다.</p></div>';
+
+fetch("/api/meta").then(r => r.json()).then(m => {
+  if (m.제목) { $("title").textContent = m.제목; document.title = m.제목; }
+  if (m.버튼) { $("go").textContent = m.버튼; }
+}).catch(() => {});
+
+["credits", "gpa"].forEach(id => {
+  $(id).addEventListener("keydown", (e) => {
+    if (["e", "E", "+", "-"].indexOf(e.key) !== -1) {
+      e.preventDefault();
+    }
+  });
+});
+
+function clearErrors() {
+  ["status", "income", "credits", "gpa"].forEach(id => {
+    $(id).classList.remove("invalid");
+    $("err-" + id).classList.remove("show");
+  });
+}
+
+function setError(id, msg) {
+  $(id).classList.add("invalid");
+  const errEl = $("err-" + id);
+  if (msg) errEl.textContent = msg;
+  errEl.classList.add("show");
+}
+
+function markStale() {
+  if (hasResult) {
+    $("out").classList.add("stale");
+  }
+}
+
+function updateAcademicState() {
+  const val = $("status").value;
+  const isFreshman = val.indexOf("1학년 1학기") !== -1;
+  const isInactive = val.indexOf("휴학") !== -1 || val.indexOf("졸업유보") !== -1;
+
+  $("statusBanner").classList.toggle("show", isInactive);
+
+  $("credits").disabled = isFreshman || isInactive;
+  $("gpa").disabled = isFreshman || isInactive;
+  if (isFreshman || isInactive) {
+    $("credits").value = "";
+    $("gpa").value = "";
+  }
+
+  document.querySelectorAll(".chip").forEach(chip => {
+    chip.classList.toggle("disabled", isInactive);
+    if (isInactive) chip.querySelector("input").checked = false;
+  });
+
+  const sibChip = $("chip-sibling");
+  if (val && !isFreshman) {
+    sibChip.classList.add("disabled");
+    sibChip.querySelector("input").checked = false;
+  } else if (!isInactive) {
+    sibChip.classList.remove("disabled");
+  }
+}
+
+$("status").addEventListener("change", () => { clearErrors(); updateAcademicState(); markStale(); });
+$("income").addEventListener("change", () => { clearErrors(); markStale(); });
+$("credits").addEventListener("input", () => { clearErrors(); markStale(); });
+$("gpa").addEventListener("input", () => { clearErrors(); markStale(); });
+$("extra").addEventListener("input", markStale);
+document.querySelectorAll(".opt-chk").forEach(el => el.addEventListener("change", markStale));
+
+function unwrapResponse(rawStatus, rawText) {
+  let 상태 = rawStatus || "답";
+  let 내용 = typeof rawText === "string" ? rawText.trim() : "";
+
+  if (내용.startsWith("```")) {
+    내용 = 내용.replace(/^```[a-zA-Z]*\s*/, "").replace(/\s*```$/, "").trim();
+  }
+
+  if (내용.startsWith("{") && 내용.endsWith("}")) {
+    try {
+      const parsed = JSON.parse(내용);
+      if (parsed && typeof parsed.text === "string") {
+        내용 = parsed.text;
+        if (parsed.status === "ask" || parsed.status === "물음") 상태 = "물음";
+      } else if (parsed && typeof parsed.내용 === "string") {
+        내용 = parsed.내용;
+        if (parsed.상태) 상태 = parsed.상태;
+      }
+    } catch (e) {}
+  }
+  return { 상태, 내용 };
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function renderResult(rawStatus, rawText) {
+  const { 상태, 내용 } = unwrapResponse(rawStatus, rawText);
+
+  $("out").classList.remove("stale");
+  const tagCls = 상태 === "물음" ? "card-tag ask" : "card-tag";
+  const tag = 상태 === "물음" ? "먼저 확인할 것" : (상태 === "오류" ? "오류 안내" : "맞춤 조회 결과");
+
+  let html = '<div class="stale-badge">조건이 변경되었습니다. 다시 조회하기를 눌러주세요.</div>';
+  html += '<div class="' + tagCls + '">' + tag + '</div>';
+
+  const cleanedLines = 내용.split("\n").map(l => l.replace(/\*\*/g, "").trim());
+  const hasNumberedList = cleanedLines.some(l => /^1\.\s/.test(l));
+
+  if (상태 === "답" && hasNumberedList) {
+    const noticeLines = [];
+    const items = [];
+    let current = null;
+
+    for (const line of cleanedLines) {
+      if (line.startsWith("※")) {
+        noticeLines.push(line);
+      } else if (/^\d+\.\s/.test(line)) {
+        if (current) items.push(current);
+        current = { title: line, details: [] };
+      } else if (current && line) {
+        current.details.push(line.replace(/^-\s*/, "• "));
+      }
+    }
+    if (current) items.push(current);
+
+    if (items.length > 0) {
+      html += '<div class="sch-list">';
+      for (const item of items) {
+        html += '<div class="sch-card"><div class="sch-title">' + escapeHtml(item.title) + '</div>';
+        html += '<div class="sch-detail">' + escapeHtml(item.details.join("\n")) + '</div></div>';
+      }
+      html += '</div>';
+      if (noticeLines.length > 0) {
+        html += '<div class="sch-notice">' + escapeHtml(noticeLines.join("\n")) + '</div>';
+      }
+      $("out").innerHTML = html;
+      return;
+    }
+  }
+
+  html += '<div class="plain-body">' + escapeHtml(내용) + '</div>';
+  $("out").innerHTML = html;
+}
+
+async function askScholarship() {
+  clearErrors();
+  const status = $("status").value;
+  const income = $("income").value;
+  const isFreshman = status.indexOf("1학년 1학기") !== -1;
+  const isInactive = status.indexOf("휴학") !== -1 || status.indexOf("졸업유보") !== -1;
+  const credits = $("credits").value.trim();
+  const gpa = $("gpa").value.trim();
+  const extraText = $("extra").value.trim();
+
+  let firstInvalidId = null;
+  if (!status) {
+    setError("status", "학년·학적 상태를 선택해 주세요.");
+    if (!firstInvalidId) firstInvalidId = "status";
+  }
+  if (!income && !isInactive) {
+    setError("income", "소득분위를 선택해 주세요.");
+    if (!firstInvalidId) firstInvalidId = "income";
+  }
+  if (status && !isFreshman && !isInactive) {
+    if (!credits) {
+      setError("credits", "직전학기 취득학점을 입력해 주세요.");
+      if (!firstInvalidId) firstInvalidId = "credits";
+    } else {
+      const cNum = parseFloat(credits);
+      if (isNaN(cNum) || cNum < 0 || cNum > 30) {
+        setError("credits", "0 ~ 30 사이의 취득학점을 입력해 주세요.");
+        if (!firstInvalidId) firstInvalidId = "credits";
+      }
+    }
+    if (!gpa) {
+      setError("gpa", "직전학기 장학용 평점평균을 입력해 주세요.");
+      if (!firstInvalidId) firstInvalidId = "gpa";
+    } else {
+      const gNum = parseFloat(gpa);
+      if (isNaN(gNum) || gNum < 0 || gNum > 4.5) {
+        setError("gpa", "0.00 ~ 4.50 사이의 평점을 입력해 주세요.");
+        if (!firstInvalidId) firstInvalidId = "gpa";
+      }
+    }
+  }
+
+  if (firstInvalidId) {
+    $(firstInvalidId).focus();
+    return;
+  }
+
+  if (isInactive && !extraText) {
+    const instantMsg =
+      "현재 조건으로 신청 가능한 교내 장학금이 없습니다.\n\n" +
+      "※ 주의: 입력하신 평점은 '장학용 평점평균(F학점 및 재수강 과목 포함 성적, HY-IN 성적조회에서 확인)' 기준이어야 합니다.\n" +
+      "※ 추가 안내: 공모전·자격증·교환유학·취창업 활동·국가유공자·형제자매 재학 등 추가 해당 사항이 있다면 함께 입력해 주세요.";
+    renderResult("답", instantMsg);
+    hasResult = true;
+    return;
+  }
+
+  const checkedOpts = Array.from(document.querySelectorAll(".opt-chk:checked")).map(el => el.value);
+  const incomePart = income ? `, ${income}` : "";
+
+  let 입력 = (isFreshman || isInactive)
+    ? `${status}${incomePart}`
+    : `${status}, 직전학기 취득학점 ${credits}학점, 장학용 평점평균 ${gpa}${incomePart}`;
+
+  if (checkedOpts.length > 0) {
+    입력 += `, 추가 해당사항: ${checkedOpts.join(", ")}`;
+  }
+  if (extraText) {
+    입력 += `\n\n[추가 입력 및 공고문]\n${extraText}`;
+  }
+
+  if (activeController) activeController.abort();
+  activeController = new AbortController();
+
+  $("go").disabled = true;
+  hasResult = false;
+  renderResult("답", "12종의 ERICA 교내 장학금 규정과 조건을 대조하는 중…");
+
+  try {
+    const r = await fetch("/api/ask", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ 입력 }),
+      signal: activeController.signal
+    });
+    const d = await r.json();
+    renderResult(d.상태 || "답", d.내용 || "답을 받지 못했습니다.");
+    hasResult = true;
+  } catch (e) {
+    if (e.name !== "AbortError") {
+      renderResult("오류", "연결에 실패했습니다. 잠시 뒤 다시 시도해 주세요.");
+    }
+  } finally {
+    $("go").disabled = false;
+    activeController = null;
+  }
+}
+
+$("go").addEventListener("click", askScholarship);
+
+$("reset").addEventListener("click", () => {
+  if (activeController) {
+    activeController.abort();
+    activeController = null;
+  }
+  clearErrors();
+  $("status").selectedIndex = 0;
+  $("income").selectedIndex = 0;
+  $("credits").value = "";
+  $("gpa").value = "";
+  $("extra").value = "";
+  document.querySelectorAll(".opt-chk").forEach(el => el.checked = false);
+  updateAcademicState();
+  $("out").innerHTML = EMPTY_HTML;
+  $("out").classList.remove("stale");
+  hasResult = false;
+});
+</script>
+</body>
+</html>
