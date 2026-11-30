@@ -206,7 +206,6 @@
     color:#5E6066; font-size:13px; line-height:1.8;
   }
 
-  /* 태블릿·모바일 반응형: 900px 이하에서는 상하 1단으로 자동 전환 */
   @media (max-width:900px){
     .split-layout{grid-template-columns:1fr; gap:24px}
     .right-pane{position:static; min-height:auto}
@@ -305,7 +304,7 @@
       <textarea id="extra" placeholder="새터민, 고시 1차 합격, 학군단 후보생 등 기타 자격이 있거나, 내장된 12종 외에 별도로 확인하고 싶은 신규 장학금 공고문이 있다면 여기에 붙여넣어 주세요."></textarea>
 
       <div class="btn-row">
-        <button id="go">내 장학금 조회하기</button>
+        <button id="go" type="button">내 장학금 조회하기</button>
         <button id="reset" type="button">초기화</button>
       </div>
     </div>
@@ -331,116 +330,7 @@
 const $ = (id) => document.getElementById(id);
 let hasResult = false;
 
-const EMPTY_HTML = `
-  <div class="empty-state">
-    <div class="icon">📋</div>
-    <p>왼쪽에서 조건을 입력하고<br><strong>[내 장학금 조회하기]</strong>를 누르면<br>맞춤 장학금 결과가 이곳에 표시됩니다.</p>
-  </div>
-`;
+const EMPTY_HTML = '<div class="empty-state"><div class="icon">📋</div><p>왼쪽에서 조건을 입력하고<br><strong>[내 장학금 조회하기]</strong>를 누르면<br>맞춤 장학금 결과가 이곳에 표시됩니다.</p></div>';
 
 fetch("/api/meta").then(r => r.json()).then(m => {
-  if (m.제목) { $("title").textContent = m.제목; document.title = m.제목; }
-  if (m.버튼) { $("go").textContent = m.버튼; }
-}).catch(() => {});
-
-function clearErrors() {
-  ["status", "income", "credits", "gpa"].forEach(id => {
-    $(id).classList.remove("invalid");
-    $("err-" + id).classList.remove("show");
-  });
-}
-
-function setError(id, msg) {
-  $(id).classList.add("invalid");
-  const errEl = $("err-" + id);
-  if (msg) errEl.textContent = msg;
-  errEl.classList.add("show");
-  $(id).focus();
-}
-
-function markStale() {
-  if (hasResult) {
-    $("out").classList.add("stale");
-  }
-}
-
-function 학적상태변경() {
-  const val = $("status").value;
-  const isFreshman = val.includes("1학년 1학기");
-  const isInactive = val.includes("휴학") || val.includes("졸업유보");
-
-  $("statusBanner").classList.toggle("show", isInactive);
-
-  $("credits").disabled = isFreshman || isInactive;
-  $("gpa").disabled = isFreshman || isInactive;
-  if (isFreshman || isInactive) {
-    $("credits").value = "";
-    $("gpa").value = "";
-  }
-
-  document.querySelectorAll(".chip").forEach(chip => {
-    chip.classList.toggle("disabled", isInactive);
-    if (isInactive) chip.querySelector("input").checked = false;
-  });
-
-  // 형제·자매 장학금은 1학년 1학기 신입생만 해당하므로 타 학년 선택 시 비활성화
-  if (val && !isFreshman) {
-    const sibChip = $("chip-sibling");
-    sibChip.classList.add("disabled");
-    sibChip.querySelector("input").checked = false;
-  }
-}
-
-$("status").addEventListener("change", () => { clearErrors(); 학적상태변경(); markStale(); });
-$("income").addEventListener("change", () => { clearErrors(); markStale(); });
-$("credits").addEventListener("input", () => { clearErrors(); markStale(); });
-$("gpa").addEventListener("input", () => { clearErrors(); markStale(); });
-$("extra").addEventListener("input", markStale);
-document.querySelectorAll(".opt-chk").forEach(el => el.addEventListener("change", markStale));
-
-// LLM이 JSON 문자열을 이중으로 감싸서 반환했을 때 알맹이만 추출하는 안전장치
-function unwrapResponse(rawStatus, rawText) {
-  let 상태 = rawStatus || "답";
-  let 내용 = typeof rawText === "string" ? rawText.trim() : "";
-
-  내용 = 내용.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
-
-  if (내용.startsWith("{") && 내용.endsWith("}")) {
-    try {
-      const parsed = JSON.parse(내용);
-      if (parsed && typeof parsed.text === "string") {
-        내용 = parsed.text;
-        if (parsed.status === "ask" || parsed.status === "물음") 상태 = "물음";
-      } else if (parsed && typeof parsed.내용 === "string") {
-        내용 = parsed.내용;
-        if (parsed.상태) 상태 = parsed.상태;
-      }
-    } catch {
-      const m = 내용.match(/"(?:text|내용)"\s*:\s*"([\s\S]*)"\s*\}$/);
-      if (m) {
-        내용 = m[1].replace(/\\n/g, "\n").replace(/\\"/g, '"');
-      }
-    }
-  }
-  return { 상태, 내용 };
-}
-
-function 렌더링(rawStatus, rawText) {
-  const { 상태, 내용 } = unwrapResponse(rawStatus, rawText);
-
-  $("out").classList.remove("stale");
-  const tagCls = 상태 === "물음" ? "card-tag ask" : "card-tag";
-  const tag = 상태 === "물음" ? "먼저 확인할 것" : (상태 === "오류" ? "오류 안내" : "맞춤 조회 결과");
-
-  let html = '<div class="stale-badge">조건이 변경되었습니다. 다시 조회하기를 눌러주세요.</div>';
-  html += '<div class="' + tagCls + '">' + tag + '</div>';
-
-  // 번호 목록(1. ...)이 포함된 정상 조회 결과인 경우 카드 형태로 분리
-  if (상태 === "답" && /^1\.\s/m.test(내용)) {
-    const lines = 내용.split("\n");
-    const noticeLines = [];
-    const items = [];
-    let current = null;
-
-    for (const line of lines) {
-      if (line.trim().startsWith("※"))
+  if (m.제목) { $("title").textContent = m.제목
