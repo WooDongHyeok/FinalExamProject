@@ -469,13 +469,12 @@ function unwrapResponse(rawStatus, rawText) {
       const parsed = JSON.parse(내용);
       if (parsed && typeof parsed.text === "string") {
         내용 = parsed.text;
-        if (parsed.status === "ask" || parsed.status === "물음") 상태 = "물음";
       } else if (parsed && typeof parsed.내용 === "string") {
         내용 = parsed.내용;
-        if (parsed.상태) 상태 = parsed.상태;
       }
     } catch (e) {}
   }
+  if (상태 === "물음" || 상태 === "ask") 상태 = "답";
   return { 상태, 내용 };
 }
 
@@ -527,11 +526,12 @@ function renderResult(rawStatus, rawText) {
   lastPlainResult = 내용;
 
   $("out").classList.remove("stale");
-  const tagCls = 상태 === "물음" ? "card-tag ask" : "card-tag";
-  const tag = 상태 === "물음" ? "먼저 확인할 것" : (상태 === "오류" ? "오류 안내" : "맞춤 조회 결과");
+  const tagCls = 상태 === "오류" ? "card-tag ask" : "card-tag";
+  const tag = 상태 === "오류" ? "오류 안내" : "맞춤 조회 결과";
 
-  const cleanedLines = 내용.split("\n").map(l => l.replace(/\*\*/g, "").trim());
-  const hasNumberedList = cleanedLines.some(l => /^1\.\s/.test(l));
+  // 앞쪽의 불필요한 콜론(:)이나 기호 제거 후 번호 목록 파싱
+  const cleanedLines = 내용.split("\n").map(l => l.replace(/\*\*/g, "").replace(/^[:\-\*\s]+(?=\d+\.)/, "").trim());
+  const hasNumberedList = cleanedLines.some(l => /^1\.\s/.test(l) && l.indexOf("없습니다") === -1);
 
   let countHtml = "";
   let bodyHtml = "";
@@ -664,20 +664,19 @@ async function askScholarship() {
   }
 
   const checkedOpts = Array.from(document.querySelectorAll(".opt-chk:checked")).map(el => el.value);
-  const incomePart = income ? `, ${income}` : "";
 
-  let 입력 = (isFreshman || isInactive)
-    ? `${status}${incomePart}`
-    : `${status}, 직전학기 취득학점 ${credits}학점, 장학용 평점평균 ${gpa}${incomePart}`;
-
-  if (checkedOpts.length > 0) {
-    입력 += `, 추가 해당사항: ${checkedOpts.join(", ")}`;
-  }
-  if (extraText) {
-    입력 += `\n\n[추가 입력 및 공고문]\n${extraText}`;
-  } else {
-    입력 += `\n\n[추가 입력 및 공고문]\n없음`;
-  }
+  // LLM이 절대 오해하거나 되묻지 못하도록 구조화된 팩트 시트 형태로 전송
+  const 입력 = [
+    "[확정된 사용자 조건 — 절대 되묻지 말고 아래 값만으로 즉시 판별하라]",
+    `- 학적상태: ${status}`,
+    `- 신입생(1학년 1학기) 여부: ${isFreshman ? "예 (직전학기 성적·학점 조건 면제)" : "아니오"}`,
+    `- 정규학기 재학 중 여부: ${isInactive ? "아니오 (휴학/졸업유보 상태 — 교내 12종 장학금 전부 지원 불가)" : "예 (정규학기 재학 중)"}`,
+    `- 한국장학재단 소득분위: ${income || "미입력"}`,
+    `- 직전학기 취득학점: ${isFreshman || isInactive ? "해당없음(면제)" : credits + "학점"}`,
+    `- 직전학기 장학용 평점평균: ${isFreshman || isInactive ? "해당없음(면제)" : gpa + "점"}`,
+    `- 추가 해당사항: ${checkedOpts.length > 0 ? checkedOpts.join(", ") : "없음"}`,
+    `- 추가 입력 및 공고문: ${extraText ? "\n" + extraText : "없음"}`
+  ].join("\n");
 
   if (activeController) activeController.abort();
   activeController = new AbortController();
