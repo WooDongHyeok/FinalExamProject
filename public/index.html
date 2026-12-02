@@ -441,7 +441,7 @@ function updateAcademicState() {
   });
 
   const sibChip = $("chip-sibling");
-  if (val && !isFreshman) {
+  if (val !== "" && !isFreshman) {
     sibChip.classList.add("disabled");
     sibChip.querySelector("input").checked = false;
   } else if (!isInactive) {
@@ -464,16 +464,41 @@ function unwrapResponse(rawStatus, rawText) {
     내용 = 내용.replace(/^```[a-zA-Z]*\s*/, "").replace(/\s*```$/, "").trim();
   }
 
-  if (내용.startsWith("{") && 내용.endsWith("}")) {
+  // LLM이 JSON 껍데기를 씌워 보낸 경우(정상 파싱 및 줄바꿈·따옴표 깨짐 전부 복구)
+  if (내용.startsWith("{")) {
+    let parsedOk = false;
     try {
       const parsed = JSON.parse(내용);
       if (parsed && typeof parsed.text === "string") {
         내용 = parsed.text;
+        parsedOk = true;
       } else if (parsed && typeof parsed.내용 === "string") {
         내용 = parsed.내용;
+        parsedOk = true;
       }
     } catch (e) {}
+
+    if (!parsedOk) {
+      const m = 내용.match(/"(?:text|내용)"\s*:\s*"([\s\S]*)$/);
+      if (m) {
+        내용 = m[1].replace(/"\s*\}\s*$/, "");
+      }
+    }
   }
+
+  // 리터럴 이스케이프(\n, \") 복원 및 한 줄로 붙은 세부 항목 강제 줄바꿈 분리
+  내용 = 내용
+    .replace(/\\n/g, "\n")
+    .replace(/\\"/g, '"')
+    .replace(/^["')\s]+/, "")
+    .replace(/["'}\s]+$/, "")
+    .trim();
+
+  내용 = 내용
+    .replace(/([^\n])\s*(?=\d+\.\s+[가-힣A-Za-z0-9\[])/g, "$1\n")
+    .replace(/([^\n])\s*(?=-?\s*(?:장학금액|신청\s*방법\s*및\s*기간|제출\s*서류|유의사항)\s*:)/g, "$1\n")
+    .replace(/([^\n])\s*(?=※)/g, "$1\n");
+
   if (상태 === "물음" || 상태 === "ask") 상태 = "답";
   return { 상태, 내용 };
 }
@@ -529,9 +554,8 @@ function renderResult(rawStatus, rawText) {
   const tagCls = 상태 === "오류" ? "card-tag ask" : "card-tag";
   const tag = 상태 === "오류" ? "오류 안내" : "맞춤 조회 결과";
 
-  // 앞쪽의 불필요한 콜론(:)이나 기호 제거 후 번호 목록 파싱
   const cleanedLines = 내용.split("\n").map(l => l.replace(/\*\*/g, "").replace(/^[:\-\*\s]+(?=\d+\.)/, "").trim());
-  const hasNumberedList = cleanedLines.some(l => /^1\.\s/.test(l) && l.indexOf("없습니다") === -1);
+  const hasNumberedList = cleanedLines.some(l => /^1\.\s/.test(l) && l.indexOf("없습니다") === -1 && l.indexOf("해당 없음") === -1);
 
   let countHtml = "";
   let bodyHtml = "";
@@ -544,7 +568,7 @@ function renderResult(rawStatus, rawText) {
     for (const line of cleanedLines) {
       if (line.startsWith("※")) {
         noticeLines.push(line);
-      } else if (/^\d+\.\s/.test(line)) {
+      } else if (/^\d+\.\s/.test(line) && line.indexOf("없습니다") === -1) {
         if (current) items.push(current);
         current = { title: line, amount: "", detailRows: [] };
       } else if (current && line) {
@@ -568,7 +592,10 @@ function renderResult(rawStatus, rawText) {
           bodyHtml += '<span class="amount-badge">' + escapeHtml(item.amount) + '</span>';
         }
         bodyHtml += '</div>';
-        bodyHtml += '<div class="sch-detail">' + item.detailRows.join("") + '</div></div>';
+        if (item.detailRows.length > 0) {
+          bodyHtml += '<div class="sch-detail">' + item.detailRows.join("") + '</div>';
+        }
+        bodyHtml += '</div>';
       }
       bodyHtml += '</div>';
       if (noticeLines.length > 0) {
@@ -655,7 +682,7 @@ async function askScholarship() {
 
   if (isInactive && !extraText) {
     const instantMsg =
-      "현재 조건으로 신청 가능한 교내 장학금이 없습니다.\n\n" +
+      "현재 조건으로 신청 가능한 교내 장학금이 없습니다.\n" +
       "※ 주의: 입력하신 평점은 '장학용 평점평균(F학점 및 재수강 과목 포함 성적, HY-IN 성적조회에서 확인)' 기준이어야 합니다.\n" +
       "※ 추가 안내: 공모전·자격증·교환유학·취창업 활동·국가유공자·형제자매 재학 등 추가 해당 사항이 있다면 함께 입력해 주세요.";
     renderResult("답", instantMsg);
@@ -665,7 +692,6 @@ async function askScholarship() {
 
   const checkedOpts = Array.from(document.querySelectorAll(".opt-chk:checked")).map(el => el.value);
 
-  // LLM이 절대 오해하거나 되묻지 못하도록 구조화된 팩트 시트 형태로 전송
   const 입력 = [
     "[확정된 사용자 조건 — 절대 되묻지 말고 아래 값만으로 즉시 판별하라]",
     `- 학적상태: ${status}`,
