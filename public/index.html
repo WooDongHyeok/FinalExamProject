@@ -375,7 +375,6 @@ let lastPlainResult = "";
 
 const EMPTY_HTML = '<div class="empty-state"><div class="icon">📋</div><p>왼쪽에서 조건을 입력하고<br><strong>[내 장학금 조회하기]</strong>를 누르면<br>맞춤 장학금 결과가 이곳에 표시됩니다.</p></div>';
 
-// 좌우 패널 높이를 실시간으로 1px 오차 없이 동기화
 function syncPaneHeight() {
   if (window.innerWidth > 900) {
     $("rightPane").style.maxHeight = $("leftPane").offsetHeight + "px";
@@ -676,6 +675,8 @@ async function askScholarship() {
   }
   if (extraText) {
     입력 += `\n\n[추가 입력 및 공고문]\n${extraText}`;
+  } else {
+    입력 += `\n\n[추가 입력 및 공고문]\n없음`;
   }
 
   if (activeController) activeController.abort();
